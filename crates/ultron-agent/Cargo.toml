@@ -1,0 +1,15 @@
+[package]
+name = "ultron-agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio.workspace = true
+ultron-core.workspace = true
+ultron-providers.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

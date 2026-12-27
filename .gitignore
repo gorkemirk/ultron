@@ -1,0 +1,18 @@
+# build output
+/node_modules
+/dist
+/target
+/src-tauri/gen
+
+# local data and secrets
+.env
+.env.*
+*.log
+
+# downloaded models and scratch work (never committed)
+/models
+/.spike
+/build
+
+# personal plan and research notes; the repo is public
+/docs

@@ -1,0 +1,225 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens shared by every window. Tailwind turns each one into utilities
+ * (bg-ink-900, text-dim, border-line, font-display, text-body, rounded-control, ...) and into a
+ * CSS variable (var(--color-accent)) for hand-written styles and for the orb's shader colours.
+ * `static` keeps every variable in the output whether a utility uses it or not: component
+ * styles and the shader read them at run time.
+ *
+ * The look: a deep blue-black "ink" surface, hairline borders, one cyan-to-violet accent.
+ * Colour carries meaning only through the orb's states, which every window reuses.
+ */
+@theme static {
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', 'Cascadia Mono', Consolas, monospace;
+
+  /*
+   * Type sizes in pixels, named by use (text-body, text-help, ...). Tailwind's own scale
+   * (text-sm, text-base, ...) is left as it is.
+   */
+  --text-caption: 11px;
+  --text-caption--line-height: 1.35;
+  --text-help: 12px;
+  --text-help--line-height: 1.45;
+  --text-control: 13px;
+  --text-control--line-height: 1.45;
+  --text-body: 14px;
+  --text-body--line-height: 1.45;
+  --text-title: 16px;
+  --text-title--line-height: 1.35;
+  --text-heading: 20px;
+  --text-heading--line-height: 1.25;
+
+  /* Surfaces, darkest first. */
+  --color-ink-950: #07080d;
+  --color-ink-900: #0b0d14;
+  --color-ink-850: #10131c;
+  --color-ink-800: #151926;
+  --color-ink-700: #1d2231;
+  --color-ink-600: #2a3044;
+
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+
+  --color-text: #e9edf6;
+  --color-dim: #a3abc0;
+  --color-faint: #6f7890;
+
+  --color-accent: #4fd8ff;
+  --color-accent-2: #8b7bff;
+  --color-ok: #3df0b0;
+  --color-warn: #ffb84d;
+  --color-danger: #ff5a6a;
+  /* The keyboard focus ring. */
+  --color-focus: #4fd8ff;
+
+  /* The orb's states. The shader and every state badge use these. */
+  --color-orb-idle: #4aa8ff;
+  --color-orb-muted: #7d8698;
+  --color-orb-listening: #3ee0ff;
+  --color-orb-thinking: #9b8cff;
+  --color-orb-speaking: #9eeaff;
+  --color-orb-acting: #3df0b0;
+  --color-orb-confirm: #ffb84d;
+  --color-orb-error: #ff5a6a;
+
+  --radius-key: 5px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+
+  /* A surface that floats above the window (a menu, a popover). */
+  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 28px rgb(0 0 0 / 0.45);
+  /* The accent's halo: the one thing on screen that glows. */
+  --shadow-glow: 0 0 0 1px rgb(79 216 255 / 0.3), 0 0 18px rgb(79 216 255 / 0.22);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  /* Motion: state changes take 120 to 220 ms, eased with --ease-out-soft; nothing loops forever. */
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+  --duration-slow: 220ms;
+
+  /* The accent, for the few places that carry it: the primary button, the thing in focus. */
+  --gradient-accent: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 100%);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  height: 100%;
+}
+
+/* Overlay windows (stage, fx) are see-through: only what they draw is visible. */
+html.overlay,
+html.overlay body {
+  background: transparent;
+}
+
+/* Ordinary windows (panel, settings) are opaque: no transparency tricks, nothing to go wrong. */
+html.window,
+html.window body {
+  background: var(--color-ink-900);
+  color-scheme: dark;
+}
+
+html.window body {
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+
+@layer base {
+  /* Keyboard focus is always visible. Components refine this ring; nothing removes it. */
+  html.window :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  html.window ::selection {
+    background: rgb(79 216 255 / 0.3);
+  }
+
+  html.window a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: rgb(79 216 255 / 0.4);
+    text-underline-offset: 3px;
+    border-radius: 3px;
+    transition: text-decoration-color var(--duration-fast) var(--ease-out-soft);
+  }
+
+  html.window a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Thin dark scrollbars wherever something scrolls. */
+  html.window ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  html.window ::-webkit-scrollbar-track,
+  html.window ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* The transparent border leaves a 4 px thumb inside a 10 px strip that is easy to grab. */
+  html.window ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: rgb(255 255 255 / 0.16);
+    background-clip: content-box;
+  }
+
+  html.window ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(255 255 255 / 0.3);
+  }
+
+  html.window ::-webkit-scrollbar-thumb:active {
+    background-color: rgb(255 255 255 / 0.42);
+  }
+}
+
+/*
+ * Calm mode, from Windows ("show animations" off) or from our own setting: `initI18n` puts
+ * `reduce-motion` on <html> when `overlay.reduce_motion` is on. Every CSS transition and
+ * animation in an ordinary window ends at once. Overlay windows decide for themselves what
+ * stays, since the same class is set there.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html.window *,
+  html.window *::before,
+  html.window *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html.window.reduce-motion *,
+html.window.reduce-motion *::before,
+html.window.reduce-motion *::after {
+  animation-delay: 0s !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-delay: 0s !important;
+  transition-duration: 0.01ms !important;
+}
+
+/*
+ * Text that people may want to copy (an answer, an error, a version number). The body turns
+ * selection off, because a stray drag over a button's label should not paint it blue.
+ */
+@utility selectable {
+  cursor: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* A region that scrolls vertically; the strip for its scrollbar is always there, so nothing jumps. */
+@utility scroll-area {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}

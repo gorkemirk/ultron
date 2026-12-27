@@ -1,0 +1,6 @@
+# Keep LF everywhere, also on Windows checkouts: scripts and hashes stay stable.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.onnx binary
+*.wav binary

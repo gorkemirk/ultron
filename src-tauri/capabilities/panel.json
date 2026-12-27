@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "panel-drag",
+  "description": "Allows the frameless panel window to be dragged by its header bar.",
+  "windows": ["panel"],
+  "permissions": ["core:window:allow-start-dragging"]
+}
